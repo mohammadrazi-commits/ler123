@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پرسشنامه سبک های یادگیری</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #4e54c8;
+            margin-bottom: 30px;
+        }
+        .intro {
+            background-color: #e8f4fc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-right: 5px solid #4e54c8;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #444;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .question {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #444;
+        }
+        .likert-scale {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        .likert-option {
+            text-align: center;
+            flex: 1;
+            padding: 5px;
+        }
+        .likert-option label {
+            display: block;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: normal;
+            margin-bottom: 5px;
+        }
+        .likert-option input[type="radio"] {
+            display: none;
+        }
+        .likert-option input[type="radio"]:checked + label {
+            background: #4e54c8;
+            color: white;
+        }
+        .emoji {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        button {
+            background-color: #4e54c8;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto 0;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #3a3e9c;
+        }
+        #result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e8f4fc;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .learning-style {
+            font-size: 24px;
+            color: #4e54c8;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .description {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: right;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            color: #777;
+        }
+        @media (max-width: 600px) {
+            .likert-scale {
+                flex-direction: column;
+            }
+            .likert-option {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>پرسشنامه سبک های یادگیری</h1>
+        
+        <div class="intro">
+            <p>این پرسشنامه به ما کمک می‌کند تا بهتر بفهمیم شما چگونه مطالب را بهتر یاد می‌گیرید. برای هر عبارت، گزینه‌ای را انتخاب کنید که بیشترین شباهت را به شما دارد.</p>
+            <p>هیچ پاسخ درست یا غلطی وجود ندارد! این پرسشنامه فقط帮助我们 می‌کند تا روش تدریس را با سبک یادگیری شما هماهنگ کنیم.</p>
+        </div>
+        
+        <form id="learningStyleForm">
+            <div class="form-group">
+                <label for="name">نام و نام خانوادگی:</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            
+            <div id="questions-container">
+                <!-- سوالات در اینجا توسط جاوااسکریپت اضافه خواهند شد -->
+            </div>
+            
+            <button type="submit">محاسبه سبک یادگیری</button>
+        </form>
+        
+        <div id="result">
+            <h2>نتیجه آزمون</h2>
+            <p id="studentName"></p>
+            <div class="learning-style" id="learningStyleResult"></div>
+            <div class="description" id="styleDescription"></div>
+        </div>
+        
+        <div class="footer">
+            پرسشنامه سبک های یادگیری - طراحی شده برای دانش آموزان پایه ابتدایی
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // سوالات پرسشنامه
+            const questions = [
+                {
+                    text: "من دوست دارم به تصاویر، نمودارها و فیلم‌های آموزشی نگاه کنم.",
+                    style: "دیداری"
+                },
+                {
+                    text: "وقتی درس را بلندبلند برای خودم تکرار می‌کنم، بهتر یادم می‌ماند.",
+                    style: "کلامی"
+                },
+                {
+                    text: "دوست دارم در هنگام یادگیری، چیزی در دستم بگیرم و با آن بازی کنم (مثل مداد، خمیر یا یک توپ استرس).",
+                    style: "جنبشی-حرکتی"
+                },
+                {
+                    text: "من عاشق کار کردن با اعداد و حل کردن مسائل ریاضی هستم.",
+                    style: "منطقی-ریاضی"
+                },
+                {
+                    text: "وقتی معلم یک مطلب را به صورت داستان تعریف می‌کند، خیلی خوب متوجه می‌شوم.",
+                    style: "شنیداری"
+                },
+                {
+                    text: "دوست دارم با دوستانم درس بخوانم و در گروه کار کنم.",
+                    style: "اجتماعی"
+                },
+                {
+                    text: "ترجیح می‌دهم خودم به تنهایی و در یک جای quiet درس بخوانم.",
+                    style: "فردی"
+                },
+                {
+                    text: "وقتی از من می‌خواهند چیزی را با حرکات بدنم نشان دهم (مثلاً ایفای نقش یک داستان)، خیلی خوشحال می‌شوم.",
+                    style: "جنبشی-حرکتی"
+                },
+                {
+                    text: "به نظم و ترتیب دادن به چیزها (مثل جمع‌آوری کلکسیون یا طبقه‌بندی اطلاعات) علاقه دارم.",
+                    style: "منطقی-ریاضی"
+                },
+                {
+                    text: "وقتی معلم روی تخته می‌نویسد یا از پوستر استفاده می‌کند، بهتر یاد می‌گیرم.",
+                    style: "دیداری"
+                },
+                {
+                    text: "دوست دارم در مورد چیزی که یاد گرفته‌ام با دیگران حرف بزنم و بحث کنم.",
+                    style: "کلامی"
+                },
+                {
+                    text: "گوش دادن به یک آهنگ یا ریتم کمک می‌کند تا چیزهایی مثل جدول ضرب را راحت‌تر حفظ کنم.",
+                    style: "شنیداری"
+                }
+            ];
+            
+            const questionsContainer = document.getElementById('questions-container');
+            const emojis = ['😐', '🙂', '😊', '🤩'];
+            const labels = ['اصلاً مثل من نیست', 'گاهی مثل منه', 'تقریباً مثل منه', 'دقیقاً مثل منه'];
+            
+            // ایجاد سوالات در صفحه
+            questions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                
+                const questionText = document.createElement('div');
+                questionText.className = 'question-text';
+                questionText.textContent = `${index + 1}. ${question.text}`;
+                questionDiv.appendChild(questionText);
+                
+                const likertScale = document.createElement('div');
+                likertScale.className = 'likert-scale';
+                
+                for (let i = 0; i < 4; i++) {
+                    const option = document.createElement('div');
+                    option.className = 'likert-option';
+                    
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = `q${index}`;
+                    input.value = i + 1;
+                    input.required = true;
+                    input.id = `q${index}_opt${i}`;
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = `q${index}_opt${i}`;
+                    
+                    const emojiSpan = document.createElement('div');
+                    emojiSpan.className = 'emoji';
+                    emojiSpan.textContent = emojis[i];
+                    
+                    const textSpan = document.createElement('div');
+                    textSpan.textContent = labels[i];
+                    
+                    label.appendChild(emojiSpan);
+                    label.appendChild(textSpan);
+                    
+                    option.appendChild(input);
+                    option.appendChild(label);
+                    likertScale.appendChild(option);
+                }
+                
+                questionDiv.appendChild(likertScale);
+                questionsContainer.appendChild(questionDiv);
+            });
+            
+            // پردازش فرم
+            document.getElementById('learningStyleForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const studentName = document.getElementById('name').value;
+                document.getElementById('studentName').textContent = `دانش آموز: ${studentName}`;
+                
+                // محاسبه امتیازات
+                const scores = {
+                    "دیداری": 0,
+                    "کلامی": 0,
+                    "جنبشی-حرکتی": 0,
+                    "منطقی-ریاضی": 0,
+                    "شنیداری": 0,
+                    "اجتماعی": 0,
+                    "فردی": 0
+                };
+                
+                questions.forEach((question, index) => {
+                    const selectedOption = document.querySelector(`input[name="q${index}"]:checked`);
+                    if (selectedOption) {
+                        scores[question.style] += parseInt(selectedOption.value);
+                    }
+                });
+                
+                // پیدا کردن سبک غالب
+                let maxScore = 0;
+                let dominantStyle = "";
+                
+                for (const [style, score] of Object.entries(scores)) {
+                    if (score > maxScore) {
+                        maxScore = score;
+                        dominantStyle = style;
+                    }
+                }
+                
+                // نمایش نتیجه
+                document.getElementById('learningStyleResult').textContent = `سبک یادگیری غالب: ${dominantStyle}`;
+                
+                // توضیحات هر سبک
+                const descriptions = {
+                    "دیداری": "شما از طریق دیدن و مشاهده بهتر یاد می‌گیرید. استفاده از تصاویر، نمودارها، فیلم‌های آموزشی و رنگ‌های مختلف به یادگیری شما کمک می‌کند.",
+                    "کلامی": "شما از طریق صحبت کردن و بیان مطالب بهتر یاد می‌گیرید. بلند خواندن درس، بحث کردن در مورد موضوعات و توضیح دادن به دیگران به درک بهتر شما کمک می‌کند.",
+                    "جنبشی-حرکتی": "شما از طریق حرکت و لمس کردن بهتر یاد می‌گیرید. انجام آزمایشات، ساختن ماکت، ایفای نقش و هرگونه فعالیت عمقی به یادگیری شما کمک می‌کند.",
+                    "منطقی-ریاضی": "شما از طریق استدلال منطقی و حل مسئله بهتر یاد می‌گیرید. طبقه‌بندی اطلاعات، پیدا کردن الگوها و کار با اعداد نقاط قوت شما هستند.",
+                    "شنیداری": "شما از طریق شنیدن بهتر یاد می‌گیرید. گوش دادن به توضیحات، بحث‌های گروهی، آهنگ و ریتم به یادگیری شما کمک می‌کند.",
+                    "اجتماعی": "شما از طریق کار گروهی و تعامل با دیگران بهتر یاد می‌گیرید. بحث کردن، همکاری در پروژه‌ها و آموزش به دیگران به درک بهتر شما کمک می‌کند.",
+                    "فردی": "شما ترجیح می‌دهید به تنهایی و در محیطی آرام مطالعه کنید. خودآموزی و تمرکز فردی نقاط قوت شما هستند."
+                };
+                
+                document.getElementById('styleDescription').textContent = descriptions[dominantStyle];
+                document.getElementById('result').style.display = 'block';
+                
+                // اسکرول به بخش نتایج
+                document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
